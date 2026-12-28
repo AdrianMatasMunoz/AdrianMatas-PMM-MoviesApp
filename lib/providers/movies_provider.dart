@@ -12,6 +12,8 @@ class MoviesProvider extends ChangeNotifier {
   List<Movie> onDisplayMovies = [];
   List<Movie> popularMovies = [];
 
+  Map<int, List<Cast>> casting = {};
+
   MoviesProvider() {
     print("Movies Provider inicialitzat!");
     getOnDisplayMovies();
@@ -51,5 +53,21 @@ class MoviesProvider extends ChangeNotifier {
     final MoviesResponse popularResponse = MoviesResponse.fromJson(response.body);
     popularMovies = popularResponse.results;
     notifyListeners();
+  }
+
+  Future<List<Cast>> getMovieCast(int idMovie) async{
+    var url = Uri.https(_baseUrl, "3/movie/$idMovie/credits", {
+      "language": _lang,
+    });
+
+    final response = await http.get(url, headers: {
+      "accept": "application/json",
+      "Authorization": "Bearer $_apiKey"
+    });
+
+    final CreditsResponse creditsResponse = CreditsResponse.fromJson(response.body);
+
+    casting[idMovie] = creditsResponse.cast;
+    return creditsResponse.cast;
   }
 }
