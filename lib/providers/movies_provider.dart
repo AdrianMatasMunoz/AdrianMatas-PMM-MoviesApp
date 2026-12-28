@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'dart:convert' as convert;
 import 'package:http/http.dart' as http;
 import 'package:movies_app/models/models.dart';
 
@@ -11,14 +10,15 @@ class MoviesProvider extends ChangeNotifier {
   final int _page = 1;
 
   List<Movie> onDisplayMovies = [];
+  List<Movie> popularMovies = [];
 
   MoviesProvider() {
     print("Movies Provider inicialitzat!");
     getOnDisplayMovies();
+    getPopularMovies();
   }
 
   Future<void> getOnDisplayMovies() async{
-    print("getOnDisplayMovies");
     var url = Uri.https(_baseUrl, "3/movie/now_playing", {
       "language": _lang,
       "page": _page.toString()
@@ -32,7 +32,24 @@ class MoviesProvider extends ChangeNotifier {
       "Authorization": "Bearer $_apiKey"
     });
     
-    final NowPlayingResponse nowPlayingResponse = NowPlayingResponse.fromJson(response.body);
+    final MoviesResponse nowPlayingResponse = MoviesResponse.fromJson(response.body);
     onDisplayMovies = nowPlayingResponse.results;
+    notifyListeners();
+  }
+
+  Future<void> getPopularMovies() async{
+    var url = Uri.https(_baseUrl, "3/movie/popular", {
+      "language": _lang,
+      "page": _page.toString()
+    });
+
+    final response = await http.get(url, headers: {
+      "accept": "application/json",
+      "Authorization": "Bearer $_apiKey"
+    });
+    
+    final MoviesResponse popularResponse = MoviesResponse.fromJson(response.body);
+    popularMovies = popularResponse.results;
+    notifyListeners();
   }
 }
